@@ -4,7 +4,7 @@ Tags: security, firewall, two-factor, brute force, login
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.10.0
+Stable tag: 0.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,7 +78,7 @@ Nothing below is contacted unless stated as a default or you switch it on.
 
 == Installation ==
 
-1. In WordPress go to Plugins → Add New → Upload Plugin and choose `sentinel-shield-0.10.0.zip` (or unzip it into `/wp-content/plugins/`).
+1. In WordPress go to Plugins → Add New → Upload Plugin and choose `sentinel-shield-0.11.0.zip` (or unzip it into `/wp-content/plugins/`).
 2. Activate it (on multisite: Network Activate). The plugin starts in **test mode**; nothing is blocked yet and your IP is allowlisted.
 3. Go to Sentinel Shield → Settings → IP Detection and confirm "Detected IP" matches your real public IP. If your site is behind Cloudflare or a load balancer, choose the matching preset.
 4. Review Sentinel Shield → Events for "would block" entries.
@@ -199,6 +199,13 @@ No. As checked in October 2026 (terms can change; each list links to its own on 
 No. Test mode only records what would have been blocked. Use it to validate settings, then turn it off. Malware Lockdown measures are the exception: they are always enforced once switched on.
 
 == Changelog ==
+
+= 0.11.0 =
+One new setting on the Login tab, off by default: "Block xmlrpc.php entirely".
+* With it on, every request to xmlrpc.php gets a 403 before WordPress handles it, so password guessing and pingback abuse through XML-RPC stop there. XML-RPC is also turned off, its methods emptied, and the X-Pingback header and RSD link removed from pages.
+* Allowlisted addresses and the safety bypass still get through, for the Jetpack or app connections you trust.
+* Refused requests are logged as "XML-RPC request refused", at most once a minute per address.
+Testing (not shipped): integration tests for the block, an XML-RPC section in bin/smoke-test.sh, and 0.10.0 added to the upgrade matrix.
 
 = 0.10.0 =
 Detection and prevention for the incidents exploited against WordPress sites between 23 October and 21 November 2026. One new setting on the Malware Lockdown tab, on by default (it only refuses requests no visitor needs).
@@ -342,6 +349,9 @@ Security fixes from a code review:
 * Phase 1: core framework, client IP detection, IP rules, lockout engine, lockout safety, test mode tooling, events, WP-CLI.
 
 == Upgrade Notice ==
+
+= 0.11.0 =
+Adds an optional full block of xmlrpc.php (Login tab, off by default). No action needed.
 
 = 0.10.0 =
 Keeps wp-content/upgrade/ off the web (WordPress core CVE-2026-119977) and detects the Quick Page/Post Redirect backdoor and plugins exploited in November 2026. On nginx, add the rule shown on the Malware Lockdown page. Update WordPress itself to 7.1.4 or later.
