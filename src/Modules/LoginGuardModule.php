@@ -12,6 +12,7 @@ namespace SentinelShield\Modules;
 use SentinelShield\Container;
 use SentinelShield\Login\BruteForceGuard;
 use SentinelShield\Login\AppPasswordPolicy;
+use SentinelShield\Login\XmlRpcBlock;
 use SentinelShield\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,6 +35,7 @@ final class LoginGuardModule implements ModuleInterface {
 	 * @param Container $container Services.
 	 */
 	public function register( Container $container ): void {
+		$container->get( XmlRpcBlock::class )->register();
 		$container->get( BruteForceGuard::class )->register();
 		( new AppPasswordPolicy( $container->get( Settings::class ) ) )->register();
 	}

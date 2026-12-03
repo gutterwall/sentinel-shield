@@ -128,6 +128,19 @@ login_error | grep -q 'two-factor' && ! grep -qi 'set-cookie: wordpress_logged_i
 "${WP[@]}" sentinel settings-set twofa.required none >/dev/null
 rm -f "$OUT.h"
 
+echo "XML-RPC"
+XMLRPC='<?xml version="1.0"?><methodCall><methodName>system.listMethods</methodName></methodCall>'
+xmlrpc() { curl -s -o "$OUT" -w '%{http_code}' -H "X-Forwarded-For: $1" -H 'Content-Type: text/xml' --data "$XMLRPC" "$SITE_URL/xmlrpc.php"; }
+CODE=$(xmlrpc 198.51.100.50)
+[ "$CODE" = 200 ] && grep -q 'system.listMethods' "$OUT" && pass "xmlrpc.php answers by default" || fail "xmlrpc.php by default: HTTP $CODE"
+"${WP[@]}" sentinel settings-set login.block_xmlrpc true >/dev/null
+CODE=$(xmlrpc 198.51.100.50)
+[ "$CODE" = 403 ] && ! grep -q 'methodResponse' "$OUT" && pass "Block xmlrpc.php entirely refuses it" || fail "blocked xmlrpc.php: HTTP $CODE"
+CODE=$(get 198.51.100.50 "$HOME_URL/")
+[ "$CODE" = 200 ] && ! grep -q 'application/rsd+xml' "$OUT" && pass "pages still load and no longer link to xmlrpc.php" || fail "home page with xmlrpc.php blocked: HTTP $CODE"
+"${WP[@]}" sentinel settings-set login.block_xmlrpc false >/dev/null
+[ "$(xmlrpc 198.51.100.50)" = 200 ] && pass "turning it off reopens xmlrpc.php" || fail "xmlrpc.php still refused after turning the setting off"
+
 echo "Incident markers (October and November 2026)"
 LOCKDOWN_WAS=$("${WP[@]}" sentinel settings-get modules.lockdown.enabled 2>/dev/null || echo false)
 "${WP[@]}" sentinel settings-set modules.lockdown.enabled true >/dev/null

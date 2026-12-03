@@ -113,6 +113,7 @@ final class Settings {
 				'instant_usernames'        => '',
 				'generic_errors'           => true,
 				'disable_xmlrpc'           => false,
+				'block_xmlrpc'             => false,
 				'app_passwords'            => 'all',
 				'app_password_max_days'    => 0,
 				'app_password_unused_days' => 0,

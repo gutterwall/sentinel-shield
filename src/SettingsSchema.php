@@ -373,6 +373,14 @@ final class SettingsSchema {
 			'recommended' => null,
 		);
 		$fields[] = array(
+			'key'         => 'login.block_xmlrpc',
+			'tab'         => 'login',
+			'type'        => 'checkbox',
+			'label'       => __( 'Block xmlrpc.php entirely', 'sentinel-shield' ),
+			'help'        => __( 'Answers every request to xmlrpc.php with 403 Forbidden before WordPress reads it: logins, many-passwords-in-one-request attacks, pingbacks (which attackers use to make sites attack others) and every other method. WordPress also stops pointing to it (the X-Pingback header and the RSD link). Allowlisted IPs still reach it. Leave off if you use Jetpack, the WordPress mobile app with XML-RPC, a desktop blogging client or want pingbacks from other blogs; the setting above is the gentler choice. Refusals are logged at most once a minute per IP.', 'sentinel-shield' ),
+			'recommended' => null,
+		);
+		$fields[] = array(
 			'key'         => 'login.app_passwords',
 			'tab'         => 'login',
 			'type'        => 'select',
