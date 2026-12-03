@@ -27,6 +27,7 @@ use SentinelShield\Lockdown\AdminRegistry;
 use SentinelShield\Lockdown\FileIntegrity;
 use SentinelShield\Lockdown\Hardening;
 use SentinelShield\Lockdown\RequestGuard;
+use SentinelShield\Login\XmlRpcBlock;
 use SentinelShield\Lockdown\IntegrityScanner;
 use SentinelShield\Lockout\LockoutService;
 use SentinelShield\Lockout\RepositoryBlockWriter;
@@ -181,6 +182,16 @@ final class Plugin {
 				static fn(): bool => $c->get( SafetyGuard::class )->is_bypassed(),
 				$c->get( Gate::class ),
 				static fn(): string => (string) $c->get( 'client_ip' )
+			)
+		);
+		$c->set(
+			XmlRpcBlock::class,
+			static fn( Container $c ): XmlRpcBlock => new XmlRpcBlock(
+				$c->get( Settings::class ),
+				$c->get( EventRepository::class ),
+				$c->get( Gate::class ),
+				static fn(): string => (string) $c->get( 'client_ip' ),
+				static fn(): bool => $c->get( SafetyGuard::class )->is_bypassed()
 			)
 		);
 		$c->set( CountryDatabase::class, static fn(): CountryDatabase => new CountryDatabase( GeoUpdater::path() ) );

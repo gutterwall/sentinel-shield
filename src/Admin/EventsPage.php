@@ -56,6 +56,7 @@ final class EventsPage {
 			'lockdown_admin_added'   => __( 'New administrator', 'sentinel-shield' ),
 			'lockdown_admin_denied'  => __( 'Unapproved administrator denied', 'sentinel-shield' ),
 			'login_denied'           => __( 'Login denied', 'sentinel-shield' ),
+			'xmlrpc_blocked'         => __( 'XML-RPC request refused', 'sentinel-shield' ),
 			'login_limit'            => __( 'Too many failed logins', 'sentinel-shield' ),
 			'account_attack'         => __( 'Account under attack', 'sentinel-shield' ),
 			'twofa_enabled'          => __( 'Two-factor turned on or changed', 'sentinel-shield' ),
