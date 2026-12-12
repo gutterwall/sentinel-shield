@@ -46,7 +46,11 @@ fi
 # The test library from the matching wordpress-develop tag (tests/phpunit).
 if [ ! -f "$DIR/tests-lib/.version" ] || [ "$(cat "$DIR/tests-lib/.version")" != "$WP_VERSION" ]; then
 	rm -rf "$DIR/tests-lib"
-	curl -fsSL "https://github.com/WordPress/wordpress-develop/archive/refs/tags/$WP_VERSION.tar.gz" -o "$TMP/dev.tar.gz"
+	# Releases are usually tagged x.y, but some (7.2) are tagged x.y.0.
+	DEV_URL=https://github.com/WordPress/wordpress-develop/archive/refs/tags
+	curl -fsSL "$DEV_URL/$WP_VERSION.tar.gz" -o "$TMP/dev.tar.gz" 2>/dev/null \
+		|| { [[ "$WP_VERSION" =~ ^[0-9]+\.[0-9]+$ ]] && curl -fsSL "$DEV_URL/$WP_VERSION.0.tar.gz" -o "$TMP/dev.tar.gz"; } \
+		|| fail "no wordpress-develop tag for $WP_VERSION"
 	tar -xzf "$TMP/dev.tar.gz" -C "$TMP" --wildcards '*/tests/phpunit/includes/*' '*/tests/phpunit/data/*' '*/wp-tests-config-sample.php'
 	SRC=$(find "$TMP" -maxdepth 1 -type d -name 'wordpress-develop-*' | head -1)
 	[ -n "$SRC" ] || fail "unexpected wordpress-develop archive layout"

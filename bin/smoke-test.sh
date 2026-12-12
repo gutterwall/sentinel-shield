@@ -32,7 +32,7 @@ login() { # ip user pass -> HTTP code; response headers in $OUT.h
 	curl -s -o "$OUT" -D "$OUT.h" -w '%{http_code}' -H "X-Forwarded-For: $1" -b 'wordpress_test_cookie=WP%20Cookie%20check' \
 		--data-urlencode "log=$2" --data-urlencode "pwd=$3" -d 'wp-submit=Log+In&testcookie=1' "$SITE_URL/wp-login.php"
 }
-login_error() { sed -n 's/.*<div id="login_error"[^>]*>\(.*\)/\1/p' "$OUT" | sed 's/<[^>]*>//g' | head -c 200; }
+login_error() { sed -n 's/.*<div [^>]*id="login_error"[^>]*>\(.*\)/\1/p' "$OUT" | sed 's/<[^>]*>//g' | head -c 200; }
 
 # Addresses as this site has them (WordPress in a subdirectory, a custom
 # content folder), on the origin given.
