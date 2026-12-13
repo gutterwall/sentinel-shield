@@ -205,6 +205,41 @@ final class View {
 	}
 
 	/**
+	 * On multisite, where an administrator-level account has its powers: super
+	 * admin, and the sites it administers (escaped HTML; empty on a single site).
+	 *
+	 * @param array{super?:bool, sites?:list<int>} $row Row from AdminRegistry::privileged_users().
+	 * @param int                                  $max Sites named before "and N more".
+	 */
+	public static function admin_reach( array $row, int $max = 5 ): string {
+		if ( ! is_multisite() ) {
+			return '';
+		}
+		$parts = array();
+		if ( ! empty( $row['super'] ) ) {
+			$parts[] = self::pill( __( 'Super admin', 'sentinel-shield' ), 'info' );
+		}
+		$sites = (array) ( $row['sites'] ?? array() );
+		if ( $sites ) {
+			$names = array();
+			foreach ( array_slice( $sites, 0, $max ) as $id ) {
+				$site    = get_site( (int) $id );
+				$name    = $site instanceof \WP_Site ? trim( (string) $site->blogname ) : '';
+				$names[] = ( '' !== $name ? $name : ( $site instanceof \WP_Site ? $site->domain . $site->path : '#' . (int) $id ) ) . ' (' . (int) $id . ')';
+			}
+			$more = count( $sites ) - count( $names );
+			$list = implode( ', ', $names );
+			if ( $more > 0 ) {
+				/* translators: 1: list of sites, 2: number of other sites. */
+				$list = sprintf( _n( '%1$s and %2$d more site', '%1$s and %2$d more sites', $more, 'sentinel-shield' ), $list, $more );
+			}
+			/* translators: %s: list of sites. */
+			$parts[] = '<span class="description">' . esc_html( sprintf( __( 'Administrator of: %s', 'sentinel-shield' ), $list ) ) . '</span>';
+		}
+		return implode( ' ', $parts );
+	}
+
+	/**
 	 * Admin-post URL with a nonce.
 	 *
 	 * @param string               $action Action suffix.

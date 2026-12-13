@@ -29,7 +29,8 @@ A list in the database could be changed by malware that writes to the database. 
 ## Which accounts count as administrators
 
 * Single site: the Administrator role, or any account given one of these capabilities directly whatever its role: manage_options, activate_plugins, install_plugins, edit_plugins, edit_files, update_core. Such accounts are flagged "Admin powers without admin role".
-* Multisite: super administrators. Ordinary site administrators are not affected.
+* Multisite: super administrators, and the administrators of every site in the network (the Administrator role on a site, or one of the capabilities above given directly on a site). The network's Sentinel Shield screens list them all, with the sites each one administers, and each is approved once for the whole network. (Earlier versions counted only super administrators.)
+* Upgrading a network from an earlier version with approvals already in the database approves the site administrators the Users screen shows, so nobody loses access; hidden ones are not approved. With `SENTINEL_SHIELD_ADMINS` in wp-config.php, add the site administrators who should keep their rights to it before upgrading.
 * Accounts are found with a direct database query and compared with what the Users screen shows; accounts missing from the Users screen are flagged "Hidden from Users screen".
 
 ## How it behaves

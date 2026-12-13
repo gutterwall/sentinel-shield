@@ -492,7 +492,7 @@ final class Hardening {
 	 */
 	public function before_caps_change( int $meta_id, int $user_id, string $meta_key ): void {
 		unset( $meta_id );
-		if ( self::caps_key() === $meta_key ) {
+		if ( self::is_caps_key( $meta_key ) ) {
 			$user                             = get_userdata( $user_id );
 			$this->was_privileged[ $user_id ] = $user instanceof \WP_User && AdminRegistry::is_privileged( $user );
 		}
@@ -507,7 +507,7 @@ final class Hardening {
 	 */
 	public function after_caps_change( int $meta_id, int $user_id, string $meta_key ): void {
 		unset( $meta_id );
-		if ( self::caps_key() !== $meta_key || ! empty( $this->was_privileged[ $user_id ] ) ) {
+		if ( ! self::is_caps_key( $meta_key ) || ! empty( $this->was_privileged[ $user_id ] ) ) {
 			return;
 		}
 		$user = new \WP_User( $user_id );
@@ -636,10 +636,13 @@ final class Hardening {
 	}
 
 	/**
-	 * User meta key holding capabilities on this site.
+	 * Whether a user meta key holds capabilities: this site's, or on multisite
+	 * any site's, since an administrator of any site is administrator-level there.
+	 *
+	 * @param string $meta_key Key.
 	 */
-	private static function caps_key(): string {
+	private static function is_caps_key( string $meta_key ): bool {
 		global $wpdb;
-		return $wpdb->get_blog_prefix() . 'capabilities';
+		return is_multisite() ? null !== AdminRegistry::caps_site( $meta_key ) : $wpdb->get_blog_prefix() . 'capabilities' === $meta_key;
 	}
 }

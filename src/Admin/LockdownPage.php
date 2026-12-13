@@ -345,6 +345,9 @@ final class LockdownPage {
 		$active   = $registry->enforced( $lock );
 		echo '<div class="ss-card" id="ss-admins"><h2>' . esc_html__( 'Administrators', 'sentinel-shield' ) . '</h2>';
 		echo '<p>' . esc_html__( 'Every account with administrator powers, read straight from the database, so accounts hidden from the Users screen show up here too.', 'sentinel-shield' ) . ' ';
+		if ( is_multisite() ) {
+			echo esc_html__( 'On this network that means the super admins and the administrators of every site; each account is approved here once, for the whole network.', 'sentinel-shield' ) . ' ';
+		}
 		if ( $fixed ) {
 			echo esc_html__( 'The approved list is fixed in wp-config.php (SENTINEL_SHIELD_ADMINS) and always enforced, whatever the settings say. Approvals cannot be changed here; edit wp-config.php instead.', 'sentinel-shield' );
 		} else {
@@ -364,7 +367,8 @@ final class LockdownPage {
 		}
 		echo '</tr></thead><tbody>';
 		foreach ( $users as $user ) {
-			echo '<tr><td><strong>' . esc_html( $user['login'] ) . '</strong> <span class="description">(ID ' . (int) $user['id'] . ')</span><br>' . esc_html( $user['email'] ) . '</td>';
+			$reach = View::admin_reach( $user );
+			echo '<tr><td><strong>' . esc_html( $user['login'] ) . '</strong> <span class="description">(ID ' . (int) $user['id'] . ')</span><br>' . esc_html( $user['email'] ) . ( '' !== $reach ? '<br>' . $reach : '' ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- admin_reach() escapes.
 			echo '<td>' . esc_html( $user['registered'] ) . '</td><td>';
 			if ( $user['hidden'] ) {
 				echo View::pill( __( 'Hidden from Users screen', 'sentinel-shield' ), 'bad' ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pill() escapes.

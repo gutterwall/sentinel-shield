@@ -156,7 +156,7 @@ final class DocsTab {
 			__( 'Which accounts count as administrators', 'sentinel-shield' ),
 			array(
 				__( 'On a single site: any account with the Administrator role, or any account given one of these powers directly, whatever its role: manage_options, activate_plugins, install_plugins, edit_plugins, edit_files, update_core. Giving a "Subscriber" these capabilities is a known trick to hide an administrator; such accounts are marked "Admin powers without admin role".', 'sentinel-shield' ),
-				__( 'On multisite: super administrators. Site administrators of individual sites are not affected by the lock.', 'sentinel-shield' ),
+				__( 'On multisite: super administrators, and the administrators of every site in the network (by role, or by those powers given directly on a site). The network screens list them all with the sites each one administers, and each is approved once for the whole network.', 'sentinel-shield' ),
 				__( 'Accounts are found with a direct database query, not with WordPress\'s user search, which malware can filter. Each account is then compared with what the Users screen would show; accounts missing from the Users screen are marked "Hidden from Users screen", the clearest sign of a backdoor account.', 'sentinel-shield' ),
 			)
 		);
