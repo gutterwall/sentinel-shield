@@ -274,11 +274,10 @@ final class AdminRegistry {
 	 */
 	public static function caps_site( string $key ): ?int {
 		global $wpdb;
-		if ( ! preg_match( '/^' . preg_quote( (string) $wpdb->base_prefix, '/' ) . '(?:(\d+)_)?capabilities$/', $key, $m ) ) {
+		if ( ! preg_match( '/^' . preg_quote( (string) $wpdb->base_prefix, '/' ) . '(?:([1-9]\d*)_)?capabilities$/', $key, $m ) ) {
 			return null;
 		}
-		$site = isset( $m[1] ) && '' !== $m[1] ? (int) $m[1] : 1;
-		return $site > 0 ? $site : null;
+		return empty( $m[1] ) ? 1 : (int) $m[1];
 	}
 
 	/**
