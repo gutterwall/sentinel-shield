@@ -444,7 +444,7 @@ final class AdminRegistry {
 			sort( $ids );
 			return $ids;
 		}
-		$ids   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT u.ID FROM %i u JOIN %i m ON m.user_id = u.ID WHERE m.meta_key = %s AND ( $where ) ORDER BY u.ID", array_merge( array( $wpdb->users, $wpdb->usermeta, $wpdb->get_blog_prefix() . 'capabilities' ), $likes ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $where holds only placeholders; must bypass user query filters.
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT u.ID FROM %i u JOIN %i m ON m.user_id = u.ID WHERE m.meta_key = %s AND ( $where ) ORDER BY u.ID", array_merge( array( $wpdb->users, $wpdb->usermeta, $wpdb->get_blog_prefix() . 'capabilities' ), $likes ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $where holds only placeholders; must bypass user query filters.
 		return array_map( 'intval', (array) $ids );
 	}
 
