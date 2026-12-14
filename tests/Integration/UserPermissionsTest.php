@@ -173,9 +173,25 @@ final class UserPermissionsTest extends \WP_UnitTestCase {
 		$this->assertSame( array( 'alpha_cap', 'zeta_cap' ), $groups['other']['caps'] );
 	}
 
-	public function test_installed_plugins_give_their_folder_and_text_domain_as_tokens(): void {
-		$tokens = Permissions::plugin_tokens();
-		$this->assertContains( 'Hello Dolly', $tokens );
+	public function test_installed_plugins_give_their_folder_file_and_text_domain_as_tokens(): void {
+		$dir    = WP_PLUGIN_DIR . '/acme-reports-ss-test';
+		$single = WP_PLUGIN_DIR . '/acme-single-ss-test.php';
+		wp_mkdir_p( $dir );
+		file_put_contents( "$dir/acme-reports.php", "<?php\n/*\nPlugin Name: Acme Reports (test)\nText Domain: acme-rep\n*/\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Test fixture.
+		file_put_contents( $single, "<?php\n/*\nPlugin Name: Acme Single (test)\n*/\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Test fixture.
+		wp_cache_delete( 'plugins', 'plugins' );
+		try {
+			$tokens = Permissions::plugin_tokens();
+		} finally {
+			unlink( "$dir/acme-reports.php" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Test fixture.
+			rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Test fixture.
+			unlink( $single ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Test fixture.
+			wp_cache_delete( 'plugins', 'plugins' );
+		}
+		$this->assertSame( 'Acme Reports (test)', $tokens['acme_reports_ss_test'] ?? null, 'the folder' );
+		$this->assertSame( 'Acme Reports (test)', $tokens['acme_rep'] ?? null, 'the text domain' );
+		$this->assertSame( 'Acme Single (test)', $tokens['acme_single_ss_test'] ?? null, 'a single-file plugin: its file name' );
+		$this->assertArrayNotHasKey( '.', $tokens );
 		foreach ( array_keys( $tokens ) as $token ) {
 			$this->assertMatchesRegularExpression( '/^[a-z0-9_.]{3,}$/', (string) $token );
 		}

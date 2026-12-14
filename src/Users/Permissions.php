@@ -166,7 +166,8 @@ final class Permissions {
 
 	/**
 	 * Name fragments that identify installed plugins in capability names: each
-	 * plugin's folder and text domain, with dashes as underscores.
+	 * plugin's folder (its file name for a single-file plugin) and text domain,
+	 * with dashes as underscores.
 	 *
 	 * @return array<string, string> Token => plugin name.
 	 */
@@ -176,10 +177,11 @@ final class Permissions {
 		}
 		$out = array();
 		foreach ( get_plugins() as $file => $data ) {
-			$name = (string) ( $data['Name'] ?? $file );
-			foreach ( array( dirname( $file ), (string) ( $data['TextDomain'] ?? '' ) ) as $token ) {
+			$name   = (string) ( $data['Name'] ?? $file );
+			$folder = dirname( $file );
+			foreach ( array( '.' === $folder ? basename( $file, '.php' ) : $folder, (string) ( $data['TextDomain'] ?? '' ) ) as $token ) {
 				$token = strtolower( str_replace( array( '-', ' ' ), '_', $token ) );
-				if ( strlen( $token ) >= 3 && '.' !== $token ) {
+				if ( strlen( $token ) >= 3 ) {
 					$out[ $token ] = $name;
 				}
 			}
