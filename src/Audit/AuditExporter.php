@@ -467,7 +467,7 @@ final class AuditExporter {
 	 * @param array<string, mixed> $data  Event data.
 	 */
 	private function syslog( int $id, string $event, array $data ): void {
-		$critical = array( 'malware_finding', 'integrity_finding', 'lockdown_admin_added', 'lockdown_admin_denied', 'lockdown_tamper', 'twofa_failed', 'account_attack' );
+		$critical = array( 'malware_finding', 'integrity_finding', 'lockdown_admin_added', 'lockdown_admin_denied', 'lockdown_tamper', 'twofa_failed', 'account_attack', 'user_permissions_changed' );
 		$priority = in_array( $event, $critical, true ) ? LOG_WARNING : LOG_NOTICE;
 		openlog( 'sentinel-shield', LOG_PID | LOG_ODELAY, LOG_AUTH );
 		syslog(

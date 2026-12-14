@@ -30,7 +30,9 @@
                 "src/Admin/TwoFactorPage.php",
                 "src/Admin/RulesPage.php",
                 "src/Lockdown/Hardening.php",
-                "src/Lockdown/AdminRegistry.php"
+                "src/Lockdown/AdminRegistry.php",
+                "src/Admin/UserPermissionsPage.php",
+                "src/Users/"
             ],
             "lines": 72.5,
             "branches": 49

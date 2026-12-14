@@ -55,3 +55,7 @@
 .ss-wrap .ss-code-input{width:9em;font-size:18px;letter-spacing:.15em}
 .ss-wrap .ss-inline-form{margin:8px 0}
 .ss-wrap .ss-backup-codes{font-size:16px;column-width:9em;list-style:none;padding:0}
+.ss-permissions .ss-cap-group{margin:0 0 12px}
+.ss-permissions .ss-cap-group summary{cursor:pointer;padding:6px 0}
+.ss-permissions .ss-caps td,.ss-permissions .ss-caps th{vertical-align:middle}
+.ss-permissions .ss-role{display:inline-block;margin:0 16px 6px 0}

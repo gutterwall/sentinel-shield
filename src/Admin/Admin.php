@@ -63,6 +63,7 @@ final class Admin {
 		add_action( is_multisite() ? 'network_admin_notices' : 'admin_notices', array( $this, 'notices' ) );
 		add_filter( ( is_multisite() ? 'network_admin_' : '' ) . 'plugin_action_links_' . plugin_basename( SENTINEL_SHIELD_FILE ), array( $this, 'action_links' ) );
 		( new Actions( $this->c ) )->register();
+		( new UserPermissionsPage( $this->c ) )->register();
 		add_action( 'admin_init', array( $this, 'renew_allowlist' ) );
 	}
 
@@ -93,6 +94,7 @@ final class Admin {
 		}
 		add_submenu_page( self::SLUG, __( 'Events', 'sentinel-shield' ), __( 'Events', 'sentinel-shield' ), $cap, 'sentinel-shield-events', array( new EventsPage( $this->c ), 'render' ) );
 		add_submenu_page( self::SLUG, __( 'Malware Lockdown', 'sentinel-shield' ), __( 'Malware Lockdown', 'sentinel-shield' ), $cap, 'sentinel-shield-lockdown', array( new LockdownPage( $this->c ), 'render' ) );
+		add_submenu_page( self::SLUG, __( 'User Permissions', 'sentinel-shield' ), __( 'User Permissions', 'sentinel-shield' ), $cap, UserPermissionsPage::SLUG, array( new UserPermissionsPage( $this->c ), 'render' ) );
 		add_submenu_page( self::SLUG, __( 'Scheduled Tasks', 'sentinel-shield' ), __( 'Scheduled Tasks', 'sentinel-shield' ), $cap, 'sentinel-shield-cron', array( new CronPage( $this->c ), 'render' ) );
 		add_submenu_page( self::SLUG, __( 'Tools & Testing', 'sentinel-shield' ), __( 'Tools & Testing', 'sentinel-shield' ), $cap, 'sentinel-shield-tools', array( new ToolsPage( $this->c ), 'render' ) );
 	}

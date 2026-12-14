@@ -2,6 +2,14 @@
 
 Every Sentinel Shield release. The plugin's readme.txt keeps the latest two, as WordPress.org shows at most 5,000 characters.
 
+## 0.12.0
+New page: Sentinel Shield → User Permissions, to see and change exactly what each account may do.
+* For each account: its roles (more than one if you like) and every capability the site knows, WordPress's own grouped by what they control (posts, pages, media, users, themes, plugins, settings and updates) and each plugin's under the plugin's name. Each one can follow the roles, be granted or be denied, next to what the account can do right now. Capabilities a plugin checks but no role has yet can be added by name. The Users screen links each account to it.
+* Safe by design: it needs full administration rights and a fresh "confirm it is you" (password or passkey, valid 10 minutes); nobody can give a capability or role they do not hold, a role name cannot be posted as a capability, roles you may not assign stay as they are, and you cannot take your own administration rights away. WordPress's own checks for the account still apply.
+* Every change is logged ("User permissions changed", sent to the audit log as critical), and the administrator lock and new-administrator alert apply as to any other change: an account made an administrator here stays locked until it is approved.
+* On multisite the page is in Network Admin; roles and capabilities are edited per site.
+Testing (not shipped): integration tests for every check (single site and multisite), the action in the authorization matrix (whose snapshot now includes every account's roles and capabilities), 7 more mutants, a User permissions section in bin/smoke-test.sh, and 0.11.0 added to the upgrade matrix.
+
 ## 0.11.0
 
 One new setting on the Login tab, off by default: "Block xmlrpc.php entirely".

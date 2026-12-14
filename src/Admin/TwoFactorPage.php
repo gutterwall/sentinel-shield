@@ -290,7 +290,7 @@ final class TwoFactorPage {
 			case 'reauth':
 				$blocked = count( $this->reauth_failures( $id ) ) >= self::REAUTH_MAX;
 				if ( $this->confirm_identity( $user ) ) {
-					View::flash( 'success', __( 'Confirmed. You can change your two-factor settings for the next 10 minutes.', 'sentinel-shield' ) );
+					View::flash( 'success', __( 'Confirmed. For the next 10 minutes you can change your two-factor settings and, as an administrator, user permissions.', 'sentinel-shield' ) );
 				} elseif ( ! $blocked ) {
 					View::flash( 'error', __( 'That did not match. Try again.', 'sentinel-shield' ) );
 					$this->log( 'twofa_failed', $user, __( 'Failed to confirm identity on the two-factor settings page', 'sentinel-shield' ) );
@@ -600,14 +600,18 @@ final class TwoFactorPage {
 	}
 
 	/**
-	 * "Confirm it is you" card.
+	 * "Confirm it is you" card. Other pages that need a fresh confirmation
+	 * (User Permissions) show it too, returning to themselves afterwards.
 	 *
-	 * @param \WP_User $user Current user.
+	 * @param \WP_User $user  Current user.
+	 * @param string   $back  Where to return after confirming (default: this page).
+	 * @param string   $intro What the confirmation is for (default: two-factor changes).
 	 */
-	private function reauth_card( \WP_User $user ): void {
-		$id = (int) $user->ID;
-		echo '<div class="ss-card" id="ss-reauth"><h2>' . esc_html__( 'Confirm it is you', 'sentinel-shield' ) . '</h2><p>' . esc_html__( 'To add or remove a way to log in, confirm your password (or use a passkey) first. The confirmation lasts 10 minutes in this browser session.', 'sentinel-shield' ) . '</p>';
-		$this->form_open( 'reauth' );
+	public function reauth_card( \WP_User $user, string $back = '', string $intro = '' ): void {
+		$id    = (int) $user->ID;
+		$intro = '' !== $intro ? $intro : __( 'To add or remove a way to log in, confirm your password (or use a passkey) first. The confirmation lasts 10 minutes in this browser session.', 'sentinel-shield' );
+		echo '<div class="ss-card" id="ss-reauth"><h2>' . esc_html__( 'Confirm it is you', 'sentinel-shield' ) . '</h2><p>' . esc_html( $intro ) . '</p>';
+		$this->form_open( 'reauth', $back );
 		echo '<label>' . esc_html__( 'Current password:', 'sentinel-shield' ) . ' <input type="password" name="password" autocomplete="current-password" required></label> ';
 		if ( $this->needs_code( $id ) ) {
 			echo '<label>' . esc_html__( 'Code from your app (or a backup code):', 'sentinel-shield' ) . ' <input type="text" name="code" class="ss-code-input" autocomplete="one-time-code" required></label> ';
@@ -626,7 +630,7 @@ final class TwoFactorPage {
 				)
 			);
 			$options = WebAuthn::for_site()->request_options( $challenge, array_map( 'strval', array_keys( $keys ) ), WebAuthn::UV_REQUIRED );
-			$this->form_open( 'reauth' );
+			$this->form_open( 'reauth', $back );
 			echo '<input type="hidden" name="passkey" value=""> <button type="button" class="button" data-ss-passkey="get" data-field="passkey" data-options="' . esc_attr( (string) wp_json_encode( $options ) ) . '">' . esc_html__( 'Use a passkey instead', 'sentinel-shield' ) . '</button> <span class="description">' . esc_html__( '(needs your fingerprint, face or PIN on the passkey; a security key that is only touched cannot confirm on its own)', 'sentinel-shield' ) . '</span> <span class="ss-passkey-error description"></span></form>';
 		}
 		echo '</div>';
@@ -684,12 +688,13 @@ final class TwoFactorPage {
 	/**
 	 * Opens a form for one operation.
 	 *
-	 * @param string $op Operation.
+	 * @param string $op   Operation.
+	 * @param string $back Where to return afterwards (default: this page).
 	 */
-	private function form_open( string $op ): void {
+	private function form_open( string $op, string $back = '' ): void {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ss-inline-form">';
 		echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="op" value="' . esc_attr( $op ) . '">';
-		echo '<input type="hidden" name="back" value="' . esc_attr( self::url() ) . '">';
+		echo '<input type="hidden" name="back" value="' . esc_attr( '' !== $back ? $back : self::url() ) . '">';
 		wp_nonce_field( self::ACTION );
 	}
 

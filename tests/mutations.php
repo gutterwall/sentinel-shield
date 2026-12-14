@@ -19,6 +19,56 @@ $two_factor = 'TwoFactorTest|ReviewRegressionTest|WebAuthnTest|PentestRegression
 $firewall   = 'EarlyGateTest|RepositoryGateTest|PentestRegressionTest|AdminAllowlistTest|BruteForceTest|ReviewRegressionTest';
 
 return array(
+	// User Permissions: who may change what.
+	array(
+		'file'        => 'src/Users/Permissions.php',
+		'find'        => "\t\tif ( \$missing ) {",
+		'replace'     => "\t\tif ( false ) {",
+		'why'         => 'the permissions editor lets anyone give capabilities they do not hold',
+		'integration' => 'UserPermissionsTest',
+	),
+	array(
+		'file'        => 'src/Users/Permissions.php',
+		'find'        => "\t\t\t&& ! wp_roles()->is_role( \$cap )",
+		'replace'     => '',
+		'why'         => 'a role name is accepted as a capability (granting it grants the role)',
+		'integration' => 'UserPermissionsTest',
+	),
+	array(
+		'file'        => 'src/Users/Permissions.php',
+		'find'        => 'if ( ! in_array( $role, $editable, true ) ) {',
+		'replace'     => 'if ( false ) {',
+		'why'         => 'roles the editor may not assign are added or removed anyway',
+		'integration' => 'UserPermissionsTest',
+	),
+	array(
+		'file'        => 'src/Users/Permissions.php',
+		'find'        => 'return is_multisite() && is_super_admin( $user->ID );',
+		'replace'     => 'return is_super_admin( $user->ID );',
+		'why'         => 'on a single site every administrator counts as a super admin and skips the checks',
+		'integration' => 'UserPermissionsTest',
+	),
+	array(
+		'file'        => 'src/Users/Permissions.php',
+		'find'        => "\t\t\t&& ! array_key_exists( \$cap, (array) \$user->allcaps )",
+		'replace'     => '',
+		'why'         => 'an administrator passes on a capability that was denied to them',
+		'integration' => 'UserPermissionsTest',
+	),
+	array(
+		'file'        => 'src/Admin/UserPermissionsPage.php',
+		'find'        => "\t\tif ( ! \$this->fresh() ) {",
+		'replace'     => "\t\tif ( false ) {",
+		'why'         => 'permissions are saved without a fresh confirmation',
+		'integration' => 'UserPermissionsTest',
+	),
+	array(
+		'file'        => 'src/Admin/UserPermissionsPage.php',
+		'find'        => "if ( ! \$target->exists() || ! current_user_can( 'promote_user', \$id ) || ! current_user_can( 'edit_user', \$id ) ) {",
+		'replace'     => 'if ( ! $target->exists() ) {',
+		'why'         => "WordPress's own edit_user and promote_user checks for the account are skipped",
+		'integration' => 'UserPermissionsTest',
+	),
 	// Authorization: capability and nonce checks.
 	array(
 		'file'        => 'src/Admin/View.php',
