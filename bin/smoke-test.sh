@@ -222,7 +222,7 @@ EDITOR="$SITE_URL/wp-admin/admin.php?page=sentinel-shield-users&user_id=$SMOKE_U
 admin_get() { curl -s -o "$OUT" -w '%{http_code}' -b "$JAR" -H 'X-Forwarded-For: 198.51.100.30' "$1"; }
 admin_post() { curl -s -o /dev/null -D "$OUT.h" -w '%{http_code}' -b "$JAR" -H 'X-Forwarded-For: 198.51.100.30' "$@" "$SITE_URL/wp-admin/admin-post.php"; }
 form_nonce() { grep -oE "$1"'[^>]*><input type="hidden" id="_wpnonce" name="_wpnonce" value="[0-9a-f]+"' "$OUT" | head -1 | grep -oE '[0-9a-f]+"$' | tr -d '"'; }
-has_cap() { "${WP[@]}" user list-caps smoke_user 2>/dev/null | grep -qx "$1"; }
+has_cap() { local caps; caps=$("${WP[@]}" user list-caps smoke_user 2>/dev/null); grep -qx "$1" <<< "$caps"; }
 admin_get "$EDITOR" >/dev/null
 grep -q 'name="caps\[list_users\]"' "$OUT" && grep -q 'id="ss-reauth"' "$OUT" && pass "the editor lists every capability and asks to confirm it is you first" || fail "permissions editor did not render as expected"
 PERM_NONCE=$(form_nonce 'value="sentinel_shield_user_permissions"')
@@ -238,11 +238,12 @@ admin_post -d action=sentinel_shield_user_permissions -d "_wpnonce=$PERM_NONCE" 
 has_cap list_users && pass "a confirmed administrator grants a capability" || fail "the grant was not saved"
 admin_post -d action=sentinel_shield_user_permissions -d "_wpnonce=$PERM_NONCE" -d "user_id=$SMOKE_USER_ID" -d 'roles[]=subscriber' -d 'caps[administrator]=grant' >/dev/null
 ! has_cap manage_options && pass "a role name posted as a capability is refused" || fail "a role was granted through the capability list"
-"${WP[@]}" sentinel events --event=user_permissions_changed --limit=5 2>/dev/null | grep -q 'granted: list_users' && pass "the change is in the event log" || fail "the permissions change was not logged"
+PERM_EVENTS=$("${WP[@]}" sentinel events --event=user_permissions_changed --limit=5 2>/dev/null)
+grep -q 'granted: list_users' <<< "$PERM_EVENTS" && pass "the change is in the event log" || fail "the permissions change was not logged"
 admin_post -d action=sentinel_shield_user_permissions -d "_wpnonce=$PERM_NONCE" -d "user_id=$SMOKE_USER_ID" -d 'roles[]=subscriber' -d 'caps[list_users]=inherit' >/dev/null
 ! has_cap list_users || fail "the grant could not be taken back"
 admin_get "$SITE_URL/wp-admin/users.php" >/dev/null
-grep -q 'page=sentinel-shield-users&amp;user_id=' "$OUT" && pass "the Users screen links to each account's permissions" || fail "no Permissions link on the Users screen"
+grep -qE 'page=sentinel-shield-users(&|&amp;|&#038;)user_id=' "$OUT" && pass "the Users screen links to each account's permissions" || fail "no Permissions link on the Users screen"
 
 echo "Cleanup"
 "${WP[@]}" user delete smoke_admin smoke_user --yes >/dev/null

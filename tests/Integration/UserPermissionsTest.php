@@ -138,8 +138,21 @@ final class UserPermissionsTest extends \WP_UnitTestCase {
 		foreach ( array( 'read', 'edit_posts', 'manage_options', 'activate_plugins', 'acme_reports_view', 'own_custom_cap' ) as $cap ) {
 			$this->assertContains( $cap, $caps );
 		}
-		foreach ( array( 'editor', 'administrator', 'do_not_allow', 'exist', 'level_10', 'level_0', 'bad name!', 'manage_network' ) as $cap ) {
+		foreach ( array( 'editor', 'administrator', 'do_not_allow', 'exist', 'level_10', 'level_0', 'bad name!', 'manage_network', 'add_users', 'install_languages', 'view_site_health_checks' ) as $cap ) {
 			$this->assertNotContains( $cap, $caps, "$cap is not offered" );
+		}
+	}
+
+	public function test_every_core_capability_offered_is_one_an_administrator_stores(): void {
+		if ( is_multisite() ) {
+			$this->markTestSkipped( 'Single site: on multisite some are kept for super admins.' );
+		}
+		// unfiltered_upload is the one core capability no role stores (ALLOW_UNFILTERED_UPLOADS).
+		$admin = get_role( 'administrator' );
+		foreach ( Permissions::CORE as $group => $caps ) {
+			foreach ( array_diff( $caps, array( 'unfiltered_upload' ) ) as $cap ) {
+				$this->assertTrue( $admin->has_cap( $cap ), "$group: $cap is stored by the administrator role" );
+			}
 		}
 	}
 

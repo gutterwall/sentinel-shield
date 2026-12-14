@@ -38,17 +38,20 @@ final class Permissions {
 	public const FORBIDDEN = array( 'do_not_allow', 'exist' );
 
 	/**
-	 * Core capabilities by what they control, in display order.
+	 * Core capabilities by what they control, in display order. Only ones a
+	 * role or account can store: WordPress works out meta capabilities such as
+	 * add_users, install_languages or view_site_health_checks from these, so
+	 * granting or denying them by name would do nothing.
 	 */
 	public const CORE = array(
 		'basic'      => array( 'read' ),
 		'posts'      => array( 'edit_posts', 'edit_others_posts', 'edit_published_posts', 'edit_private_posts', 'publish_posts', 'read_private_posts', 'delete_posts', 'delete_others_posts', 'delete_published_posts', 'delete_private_posts' ),
 		'pages'      => array( 'edit_pages', 'edit_others_pages', 'edit_published_pages', 'edit_private_pages', 'publish_pages', 'read_private_pages', 'delete_pages', 'delete_others_pages', 'delete_published_pages', 'delete_private_pages' ),
 		'content'    => array( 'upload_files', 'unfiltered_html', 'unfiltered_upload', 'moderate_comments', 'manage_categories', 'manage_links', 'edit_dashboard' ),
-		'users'      => array( 'list_users', 'create_users', 'edit_users', 'promote_users', 'remove_users', 'delete_users', 'add_users' ),
+		'users'      => array( 'list_users', 'create_users', 'edit_users', 'promote_users', 'remove_users', 'delete_users' ),
 		'appearance' => array( 'switch_themes', 'edit_theme_options', 'install_themes', 'update_themes', 'delete_themes', 'edit_themes' ),
 		'plugins'    => array( 'activate_plugins', 'install_plugins', 'update_plugins', 'delete_plugins', 'edit_plugins' ),
-		'site'       => array( 'manage_options', 'update_core', 'edit_files', 'import', 'export', 'install_languages', 'update_languages', 'view_site_health_checks' ),
+		'site'       => array( 'manage_options', 'update_core', 'edit_files', 'import', 'export' ),
 	);
 
 	/**
