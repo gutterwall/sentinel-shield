@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace SentinelShield\Tests\Integration;
 
+use SentinelShield\Admin\View;
 use SentinelShield\Lockdown\AdminRegistry;
 use SentinelShield\Lockdown\Hardening;
 use SentinelShield\Lockdown\IntegrityScanner;
@@ -476,5 +477,88 @@ final class LockdownTest extends \WP_UnitTestCase {
 		$this->harden( array(), $registry );
 		$this->assertTrue( $registry->is_fixed() );
 		$this->assertFalse( user_can( $admin, 'manage_options' ) );
+	}
+
+	public function test_site_administrators_of_every_site_are_listed_and_approved_on_the_network(): void {
+		if ( ! is_multisite() ) {
+			$this->assertSame( array(), AdminRegistry::site_powers( self::create_admin() ), 'Single site: no per-site powers.' );
+			return;
+		}
+		$super  = self::create_admin();
+		$blog   = (int) self::factory()->blog->create();
+		$other  = (int) self::factory()->blog->create();
+		$owner  = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$capped = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$editor = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		add_user_to_blog( $blog, $owner, 'administrator' );
+		add_user_to_blog( $other, $owner, 'administrator' );
+		add_user_to_blog( $other, $editor, 'editor' );
+		switch_to_blog( $other );
+		( new \WP_User( $capped ) )->add_cap( 'manage_options' );
+		restore_current_blog();
+		clean_user_cache( $owner );
+		clean_user_cache( $capped );
+
+		$this->assertTrue( AdminRegistry::is_privileged( get_userdata( $owner ) ), 'An administrator of any site is administrator-level.' );
+		$this->assertTrue( AdminRegistry::is_privileged( get_userdata( $capped ) ), 'So is admin power given directly on a site.' );
+		$this->assertFalse( AdminRegistry::is_privileged( get_userdata( $editor ) ) );
+		$this->assertSame( array( $blog => true, $other => true ), AdminRegistry::site_powers( $owner ) );
+
+		$registry = new AdminRegistry();
+		$users    = array_column( $registry->privileged_users(), null, 'id' );
+		$this->assertArrayHasKey( $owner, $users );
+		$this->assertArrayHasKey( $capped, $users );
+		$this->assertArrayNotHasKey( $editor, $users );
+		$this->assertTrue( $users[ $super ]['super'] );
+		$this->assertFalse( $users[ $owner ]['super'] );
+		$this->assertSame( array( $blog, $other ), $users[ $owner ]['sites'] );
+		$this->assertFalse( $users[ $owner ]['direct_caps'] );
+		$this->assertTrue( $users[ $capped ]['direct_caps'] );
+		$this->assertFalse( $users[ $owner ]['hidden'] );
+
+		// Each account is approved on its own; the lock then covers site administrators too.
+		$registry->approve( $super, 0 );
+		$this->harden( array( 'admin_lock' => true ) );
+		switch_to_blog( $blog );
+		$this->assertFalse( user_can( $owner, 'manage_options' ), 'Unapproved site administrator is locked.' );
+		$this->assertTrue( $registry->approve( $owner, $super ) );
+		self::unhook( $this->hardening );
+		$this->hardening = null;
+		$this->harden( array( 'admin_lock' => true ) );
+		$this->assertTrue( user_can( $owner, 'manage_options' ), 'Approved site administrator keeps its rights.' );
+		restore_current_blog();
+
+		// The Malware Lockdown list names the sites.
+		$reach = View::admin_reach( $users[ $owner ] );
+		$this->assertStringContainsString( 'Administrator of:', $reach );
+		$this->assertStringContainsString( '(' . $blog . ')', $reach );
+		$this->assertStringContainsString( 'Super admin', View::admin_reach( $users[ $super ] ) );
+	}
+
+	public function test_upgrade_approves_visible_site_administrators_only_when_the_lock_has_approvals(): void {
+		if ( ! is_multisite() ) {
+			$this->assertSame( 0, AdminRegistry::approve_site_admins() );
+			return;
+		}
+		$super  = self::create_admin();
+		$blog   = (int) self::factory()->blog->create();
+		$owner  = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$hidden = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		add_user_to_blog( $blog, $owner, 'administrator' );
+		add_user_to_blog( $blog, $hidden, 'administrator' );
+
+		$this->assertSame( 0, AdminRegistry::approve_site_admins(), 'No approvals yet: nothing to keep working.' );
+
+		( new AdminRegistry() )->approve( $super, 0 );
+		$hide = static function ( \WP_User_Query $q ) use ( $hidden ): void {
+			global $wpdb;
+			$q->query_where .= $wpdb->prepare( " AND {$wpdb->users}.ID != %d", $hidden );
+		};
+		add_action( 'pre_user_query', $hide );
+		$this->assertSame( 1, AdminRegistry::approve_site_admins() );
+		remove_action( 'pre_user_query', $hide );
+		$registry = new AdminRegistry();
+		$this->assertTrue( $registry->is_approved( get_userdata( $owner ) ) );
+		$this->assertFalse( $registry->is_approved( get_userdata( $hidden ) ), 'Hidden accounts are never approved automatically.' );
 	}
 }

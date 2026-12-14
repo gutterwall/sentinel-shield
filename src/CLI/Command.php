@@ -1459,10 +1459,17 @@ final class Command {
 				'registered' => $user['registered'],
 				'hidden'     => $user['hidden'] ? 'HIDDEN' : 'no',
 				'approved'   => $user['approved'] ? 'yes' : 'no',
+				// Multisite: super admin, and the IDs of the sites it administers.
+				'super'      => $user['super'] ? 'yes' : 'no',
+				'sites'      => implode( ',', $user['sites'] ),
 			);
 		}
 		$registry = $this->c->get( AdminRegistry::class );
-		WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, array( 'id', 'login', 'email', 'registered', 'hidden', 'approved' ) );
+		$fields   = array( 'id', 'login', 'email', 'registered', 'hidden', 'approved' );
+		if ( is_multisite() ) {
+			$fields = array_merge( $fields, array( 'super', 'sites' ) );
+		}
+		WP_CLI\Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $rows, $fields );
 		if ( $registry->is_fixed() ) {
 			$entries = array_map( static fn( array $e ): string => $e['entry'] . ( 'ok' === $e['state'] ? '' : ' (' . $e['state'] . ')' ), $registry->fixed_report() );
 			WP_CLI::warning( 'Approvals come from SENTINEL_SHIELD_ADMINS in wp-config.php: ' . ( $entries ? implode( ', ', $entries ) : '(empty: every administrator is locked)' ) );

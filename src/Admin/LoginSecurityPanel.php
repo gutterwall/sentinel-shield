@@ -115,7 +115,7 @@ final class LoginSecurityPanel {
 			foreach ( \WP_Application_Passwords::get_user_application_passwords( $user->ID ) as $item ) {
 				$state = 'all' !== $mode ? 'blocked' : AppPasswordPolicy::status( $item, $settings );
 				$used  = empty( $item['last_used'] ) ? __( 'never', 'sentinel-shield' ) : wp_date( 'Y-m-d', (int) $item['last_used'] ) . ( empty( $item['last_ip'] ) ? '' : ' (' . $item['last_ip'] . ')' );
-				$rows .= '<tr><td>' . esc_html( $user->user_login ) . '</td><td>' . esc_html( (string) $item['name'] ) . '</td><td>' . esc_html( wp_date( 'Y-m-d', (int) $item['created'] ) ) . '</td><td>' . esc_html( $used ) . '</td><td>' . View::pill( $labels[ $state ][0], $labels[ $state ][1] ) . '</td></tr>';
+				$rows .= '<tr><td>' . esc_html( $user->user_login ) . self::reach( $row ) . '</td><td>' . esc_html( (string) $item['name'] ) . '</td><td>' . esc_html( wp_date( 'Y-m-d', (int) $item['created'] ) ) . '</td><td>' . esc_html( $used ) . '</td><td>' . View::pill( $labels[ $state ][0], $labels[ $state ][1] ) . '</td></tr>';
 			}
 		}
 		echo '<div class="ss-card"><h2>' . esc_html__( 'Application passwords of administrator-level accounts', 'sentinel-shield' ) . '</h2>';
@@ -157,7 +157,7 @@ final class LoginSecurityPanel {
 				$pill = $asked ? View::pill( __( 'Code asked', 'sentinel-shield' ), 'ok' ) : View::pill( __( 'Password only', 'sentinel-shield' ), 'warn' );
 			}
 			$app   = $summary['totp'] ? ( $summary['totp_readable'] ? __( 'Yes', 'sentinel-shield' ) : __( 'Unreadable', 'sentinel-shield' ) ) : __( 'No', 'sentinel-shield' );
-			$rows .= '<tr><td>' . esc_html( $user->user_login ) . '</td><td>' . esc_html( $app ) . '</td><td>' . esc_html( $summary['email'] ? __( 'Yes', 'sentinel-shield' ) : __( 'No', 'sentinel-shield' ) ) . '</td><td>' . esc_html( (string) $summary['backup'] ) . '</td><td>' . $pill . '</td></tr>';
+			$rows .= '<tr><td>' . esc_html( $user->user_login ) . self::reach( $row ) . '</td><td>' . esc_html( $app ) . '</td><td>' . esc_html( $summary['email'] ? __( 'Yes', 'sentinel-shield' ) : __( 'No', 'sentinel-shield' ) ) . '</td><td>' . esc_html( (string) $summary['backup'] ) . '</td><td>' . $pill . '</td></tr>';
 		}
 		echo $rows . '</tbody></table>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above; pill() escapes.
 		if ( $stuck ) {
@@ -165,5 +165,15 @@ final class LoginSecurityPanel {
 			echo '<div class="notice notice-error inline"><p>' . esc_html( sprintf( __( 'These accounts must use two-factor authentication but have no way to get a code, so their logins are refused: %s. Allow email codes, or have them set up an authenticator app before requiring it.', 'sentinel-shield' ), implode( ', ', $stuck ) ) ) . '</p></div>';
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Where an account is administrator-level, on a line of its own (multisite only).
+	 *
+	 * @param array{super?:bool, sites?:list<int>} $row Row from AdminRegistry::privileged_users().
+	 */
+	private static function reach( array $row ): string {
+		$reach = View::admin_reach( $row, 3 );
+		return '' === $reach ? '' : '<br>' . $reach;
 	}
 }

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace SentinelShield\Install;
 
 use SentinelShield\Firewall\EarlyGate;
+use SentinelShield\Lockdown\AdminRegistry;
 use SentinelShield\Lockdown\UpgradeDirGuard;
 use SentinelShield\Settings;
 
@@ -24,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Schema {
 
-	public const VERSION = 7;
+	public const VERSION = 8;
 	public const OPTION  = 'sentinel_shield_db_version';
 
 	/**
@@ -64,6 +65,18 @@ final class Schema {
 	 */
 	private static function migrations(): array {
 		return array(
+			// Multisite: site administrators became administrator-level accounts. Where
+			// the lock already has approvals, approve the ones the Users screen shows
+			// so nobody loses access on upgrade; hidden ones stay waiting. Reading
+			// users needs pluggable functions, so it runs on init.
+			8 => static function (): void {
+				if ( is_multisite() ) {
+					$approve = static function (): void {
+						AdminRegistry::approve_site_admins();
+					};
+					did_action( 'init' ) ? $approve() : add_action( 'init', $approve, 0 );
+				}
+			},
 			// 0.10.0: refuse web access to wp-content/upgrade/ (CVE-2026-119977), on by
 			// default. Writing .htaccess needs the rest of WordPress, so it runs on init.
 			7 => static function (): void {
