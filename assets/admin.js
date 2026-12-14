@@ -21,4 +21,24 @@
             setTimeout( function () { btn.textContent = label; }, 1500 );
         } );
     } );
+
+    // User Permissions: show only the capabilities whose name contains the text typed.
+    document.addEventListener( 'input', function ( event ) {
+        if ( ! event.target.matches || ! event.target.matches( '[data-ss-cap-filter]' ) ) {
+            return;
+        }
+        var text = event.target.value.trim().toLowerCase();
+        document.querySelectorAll( '.ss-cap-group' ).forEach( function ( group ) {
+            var shown = 0;
+            group.querySelectorAll( 'tr[data-ss-cap]' ).forEach( function ( row ) {
+                var match = '' === text || row.getAttribute( 'data-ss-cap' ).toLowerCase().indexOf( text ) !== -1;
+                row.hidden = ! match;
+                shown += match ? 1 : 0;
+            } );
+            group.hidden = 0 === shown;
+            if ( '' !== text && shown ) {
+                group.open = true;
+            }
+        } );
+    } );
 }() );

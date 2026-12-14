@@ -87,6 +87,7 @@ final class Actions {
 			'login_security'     => 'login_security',
 			'server'             => 'server',
 			'alerts'             => 'alerts',
+			'user_permissions'   => 'user_permissions',
 		);
 		foreach ( $map as $action => $method ) {
 			add_action( 'admin_post_sentinel_shield_' . $action, array( $this, $method ) );
@@ -436,6 +437,13 @@ final class Actions {
 			View::flash( 'error', __( 'Unknown action.', 'sentinel-shield' ) );
 		}
 		View::redirect( $back );
+	}
+
+	/**
+	 * User Permissions: one account's roles and capabilities.
+	 */
+	public function user_permissions(): void {
+		( new UserPermissionsPage( $this->c ) )->save();
 	}
 
 	/**

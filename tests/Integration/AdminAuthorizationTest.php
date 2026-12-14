@@ -85,7 +85,7 @@ final class AdminAuthorizationTest extends \WP_UnitTestCase {
 		remove_action( 'check_admin_referer', array( self::class, 'stop_when_accepted' ), 10 );
 		remove_filter( 'wp_redirect', array( self::class, 'stop_on_redirect' ) );
 		remove_filter( 'pre_http_request', array( self::class, 'no_network' ) );
-		foreach ( array( 'save_settings', 'save_site_settings', 'add_rule', 'delete_rule', 'unblock_ip', 'export_rules', 'import_rules', 'export_settings', 'import_settings', 'tool', 'preview_block', 'dismiss_welcome', 'feeds_update', 'cron_control', 'lockdown', 'geo', 'login_security', 'server', 'alerts' ) as $action ) {
+		foreach ( array( 'save_settings', 'save_site_settings', 'add_rule', 'delete_rule', 'unblock_ip', 'export_rules', 'import_rules', 'export_settings', 'import_settings', 'tool', 'preview_block', 'dismiss_welcome', 'feeds_update', 'cron_control', 'lockdown', 'geo', 'login_security', 'server', 'alerts', 'user_permissions' ) as $action ) {
 			remove_all_actions( 'admin_post_sentinel_shield_' . $action );
 		}
 		remove_all_actions( 'admin_post_' . TwoFactorPage::ACTION );
@@ -168,6 +168,13 @@ final class AdminAuthorizationTest extends \WP_UnitTestCase {
 			'login_security'     => array( 'post' => array( 'op' => 'reset_twofa', 'user_id' => $this->users['administrator'] ) ),
 			'server'             => array( 'post' => array( 'op' => 'cf_token', 'token' => 'attacker-token' ) ),
 			'alerts'             => array( 'post' => array( 'op' => 'new_secret' ) ),
+			'user_permissions'   => array(
+				'post' => array(
+					'user_id' => $this->users['subscriber'],
+					'roles'   => array( 'administrator' ),
+					'caps'    => array( 'manage_options' => 'grant' ),
+				),
+			),
 		);
 	}
 
@@ -208,7 +215,7 @@ final class AdminAuthorizationTest extends \WP_UnitTestCase {
 		global $wpdb;
 		$state = array(
 			$wpdb->get_results( $wpdb->prepare( 'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s OR option_name LIKE %s OR option_name = %s ORDER BY option_name', $wpdb->options, '%sentinel%', '%_transient_%', 'cron' ), ARRAY_N ),
-			$wpdb->get_results( $wpdb->prepare( 'SELECT user_id, meta_key, meta_value FROM %i WHERE meta_key LIKE %s OR meta_key = %s ORDER BY umeta_id', $wpdb->usermeta, '%sentinel%', 'session_tokens' ), ARRAY_N ),
+			$wpdb->get_results( $wpdb->prepare( 'SELECT user_id, meta_key, meta_value FROM %i WHERE meta_key LIKE %s OR meta_key = %s OR meta_key LIKE %s OR meta_key LIKE %s ORDER BY umeta_id', $wpdb->usermeta, '%sentinel%', 'session_tokens', '%capabilities', '%user_level' ), ARRAY_N ),
 		);
 		if ( is_multisite() ) {
 			$state[] = $wpdb->get_results( $wpdb->prepare( 'SELECT meta_key, meta_value FROM %i WHERE meta_key LIKE %s ORDER BY meta_id', $wpdb->sitemeta, '%sentinel%' ), ARRAY_N );

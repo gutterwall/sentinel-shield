@@ -130,6 +130,14 @@ final class DocsTab {
 		);
 
 		$this->section(
+			__( 'Changing what an account may do (User Permissions)', 'sentinel-shield' ),
+			array(
+				__( 'Sentinel Shield → User Permissions shows each account\'s roles and every capability the site knows, WordPress\'s own grouped by what they control and each plugin\'s under the plugin\'s name. Each capability can follow the roles, be granted or be denied, next to what the account can do right now. The Users screen links each account to it.', 'sentinel-shield' ),
+				__( 'Saving needs full administrator rights and a fresh "confirm it is you" (10 minutes). Nobody can give a capability or role they do not hold, a role name is never accepted as a capability, roles you may not assign stay as they are, and you cannot take your own administration rights away. Every change is logged; an account made an administrator here is subject to the administrator lock like any other.', 'sentinel-shield' ),
+			)
+		);
+
+		$this->section(
 			__( 'Fixing the list in wp-config.php (SENTINEL_SHIELD_ADMINS)', 'sentinel-shield' ),
 			array(
 				__( 'Malware that can write to the database could add its own account to an approved list stored there. A list in wp-config.php can only be changed by someone who can edit the site\'s files. Add a line like this above "That\'s all, stop editing!":', 'sentinel-shield' ),

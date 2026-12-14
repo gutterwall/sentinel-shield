@@ -42,3 +42,24 @@ A list in the database could be changed by malware that writes to the database. 
 * **Withdrawing:** you cannot withdraw your own approval from the admin. Approvals are bound to user ID and login, so an account whose login is changed must be approved again. Removing someone's administrator role does not remove their approval; withdraw it when someone leaves.
 * Approvals and withdrawals are written to the Events log.
 * **Limit:** without `SENTINEL_SHIELD_ADMINS` the list lives in the database, where malware that specifically targets Sentinel Shield could add itself. Keep the twice-daily scan and the new-administrator alerts on; they report hidden administrators, triggers and new admins independently.
+
+## Changing what an account may do (User Permissions)
+
+Sentinel Shield → User Permissions lists every account (on multisite: Network Admin, one site at a time) and shows, for one account:
+
+* its roles: an account can have several and gets every capability any of them gives;
+* every capability the site knows, grouped: WordPress's own by what they control (basic access, posts, pages, media and comments, users, themes, plugins, settings and updates), then each installed plugin's under the plugin's name (matched by the plugin's folder or text domain in the capability name), then the rest;
+* for each capability: whether the roles give it, the account's own setting ("From roles", "Grant" or "Deny"), and whether the account can do it right now, after WordPress's own rules and Sentinel Shield's settings (a disabled file editor, the administrator lock);
+* a field to add a capability by name, for one a plugin checks but no role has yet. Plugins can list theirs with the `sentinel_shield_known_capabilities` filter.
+
+The Users screen has a "Permissions" link on each account.
+
+What protects it:
+
+* Only full administrators (manage_options; manage_network_options on multisite) see the page or save on it, with a valid nonce, and WordPress's own edit_user and promote_user checks for the account apply.
+* Saving needs a fresh "confirm it is you" in this login session (password, plus the second factor if the account has one, or a passkey), valid 10 minutes, as adding a way to log in does. A stolen login cookie alone cannot hand out capabilities.
+* Nobody gives what they do not hold: a capability WordPress defines or any role gives must be held by the administrator making the change (in their roles and own capabilities; settings that switch a capability off for everyone, such as a disabled file editor, do not count against them). A capability no role knows may be granted by a full administrator unless it was denied to them. Super admins on multisite hold everything.
+* Role names are never accepted as capabilities (in WordPress, a capability named after a role grants the role), nor `do_not_allow`, `exist` or the legacy `level_N` names.
+* Roles you may not assign (WordPress's editable_roles) are neither added nor removed.
+* You cannot take your own administration rights away.
+* Every change is logged as "User permissions changed" (who, which account, what) and sent to the remote audit log as critical. A change that makes an account an administrator also raises the new-administrator alert, and with the administrator lock on the account has no rights until it is approved.
